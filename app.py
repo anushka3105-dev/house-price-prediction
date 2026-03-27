@@ -6,7 +6,7 @@ import matplotlib.patches as mpatches
 import os
 import joblib
 
-# ─── Page Config ──────────────────────────────────────────────────────────────
+
 st.set_page_config(
     page_title="House Price Predictor",
     page_icon="🏠",
@@ -14,17 +14,14 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ─── Custom CSS ───────────────────────────────────────────────────────────────
+
 st.markdown("""
 <style>
-    /* Main background */
     .stApp { background-color: #0f0f0f; }
     section[data-testid="stSidebar"] { background-color: #141414; border-right: 1px solid #2a2a2a; }
 
-    /* Hide default header */
     header[data-testid="stHeader"] { background: transparent; }
 
-    /* Metric cards */
     [data-testid="metric-container"] {
         background: #1c1c1c;
         border: 1px solid #2a2a2a;
@@ -34,10 +31,8 @@ st.markdown("""
     [data-testid="metric-container"] label { color: #888 !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.08em; }
     [data-testid="metric-container"] [data-testid="stMetricValue"] { color: #c8f542 !important; font-size: 24px !important; }
 
-    /* Sliders */
     .stSlider [data-baseweb="slider"] { padding: 0 4px; }
 
-    /* Buttons */
     .stButton > button {
         background: #c8f542 !important;
         color: #0d0d0d !important;
@@ -52,7 +47,6 @@ st.markdown("""
     }
     .stButton > button:hover { background: #a8e020 !important; }
 
-    /* Select / Number inputs */
     .stSelectbox [data-baseweb="select"] > div,
     .stNumberInput input {
         background: #1c1c1c !important;
@@ -61,7 +55,6 @@ st.markdown("""
         color: #f0ede6 !important;
     }
 
-    /* Section headers */
     .section-title {
         font-size: 11px;
         font-weight: 600;
@@ -73,7 +66,6 @@ st.markdown("""
         border-bottom: 1px solid #2a2a2a;
     }
 
-    /* Result box */
     .result-box {
         background: linear-gradient(135deg, #1a2a0a 0%, #141414 100%);
         border: 1px solid rgba(200,245,66,0.3);
@@ -86,7 +78,6 @@ st.markdown("""
     .result-price { font-size: 48px; font-weight: 700; color: #c8f542; line-height: 1; margin-bottom: 6px; }
     .result-range { font-size: 13px; color: #666; font-family: monospace; }
 
-    /* Breakdown table */
     .breakdown-row {
         display: flex;
         justify-content: space-between;
@@ -99,7 +90,6 @@ st.markdown("""
     .breakdown-val.pos { color: #c8f542; }
     .breakdown-val.neg { color: #ff5f5f; }
 
-    /* Pipeline steps */
     .pipe-step { display: flex; align-items: center; gap: 10px; padding: 8px 0; color: #555; font-size: 13px; }
     .pipe-step.done { color: #3cffd8; }
     .pipe-dot { width: 8px; height: 8px; border-radius: 50%; background: #333; flex-shrink: 0; }
@@ -111,11 +101,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ─── Import model functions ───────────────────────────────────────────────────
 from model import train, predict_price, get_feature_importance, engineer_features
 
-
-# ─── Train / Load Model (cached) ─────────────────────────────────────────────
 @st.cache_resource(show_spinner=False)
 def load_model():
     if (os.path.exists('house_price_model.pkl') and
@@ -141,8 +128,6 @@ def load_model():
         return model, scaler, feature_cols, metrics
     else:
         return train(save=True)
-
-# ─── Helpers ──────────────────────────────────────────────────────────────────
 def fmt_inr(n):
     if n >= 10_000_000:
         return f"₹{n/10_000_000:.2f} Cr"
@@ -150,8 +135,6 @@ def fmt_inr(n):
         return f"₹{n/100_000:.2f} L"
     return f"₹{n:,.0f}"
 
-
-# ─── Header ───────────────────────────────────────────────────────────────────
 col_title, col_badge = st.columns([4, 1])
 with col_title:
     st.markdown("## 🏠 House Price Predictor")
@@ -161,11 +144,9 @@ with col_badge:
 
 st.markdown("---")
 
-# ─── Load model ───────────────────────────────────────────────────────────────
 with st.spinner("Training model... (first run only)"):
     model, scaler, feature_cols, metrics = load_model()
 
-# ─── Sidebar: Inputs ──────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### 🏡 Property Details")
 
@@ -204,11 +185,8 @@ with st.sidebar:
     st.markdown("<br>", unsafe_allow_html=True)
     predict_btn = st.button("🔍  Predict Price")
 
-
-# ─── Main Layout ──────────────────────────────────────────────────────────────
 col_left, col_right = st.columns([3, 2], gap="large")
 
-# ─── Left: Metrics + Chart ────────────────────────────────────────────────────
 with col_left:
     st.markdown("#### Model Performance")
     m1, m2, m3, m4 = st.columns(4)
@@ -217,7 +195,6 @@ with col_left:
     m3.metric("RMSE",      fmt_inr(metrics['rmse']))
     m4.metric("Train Size","1,000")
 
-    # Feature importance chart
     st.markdown("#### Feature Importance")
     importance = get_feature_importance(model, feature_cols)
     sorted_imp = sorted(importance.items(), key=lambda x: x[1], reverse=True)[:10]
@@ -239,7 +216,6 @@ with col_left:
     st.pyplot(fig)
     plt.close()
 
-    # Pipeline status
     st.markdown("#### ML Pipeline")
     steps = [
         ("Generate 1,000 training samples", True),
@@ -258,8 +234,6 @@ with col_left:
             {text}
         </div>""", unsafe_allow_html=True)
 
-
-# ─── Right: Result ────────────────────────────────────────────────────────────
 with col_right:
     st.markdown("#### Prediction")
 
@@ -288,7 +262,6 @@ with col_right:
 
         st.progress(confidence / 100, text=f"Confidence: {confidence}%")
 
-        # Breakdown
         st.markdown("#### Price Breakdown")
         house_age    = 2024 - year_built
         is_remodeled = int(year_remod > year_built)
@@ -315,7 +288,6 @@ with col_right:
                 <span style='font-family:monospace;color:{color}'>{sign}{fmt_inr(abs(val))}</span>
             </div>""", unsafe_allow_html=True)
 
-        # Comparison bar chart
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown("#### How does it compare?")
         tiers = {'Rural': 3_500_000, 'Suburban': 6_000_000, 'Urban': 9_500_000, 'Premium': 16_000_000}
