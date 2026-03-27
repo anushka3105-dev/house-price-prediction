@@ -7,7 +7,6 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import joblib
 import os
 
-# ─── 1. Generate Synthetic Training Data ──────────────────────────────────────
 
 def generate_data(n=1000, seed=42):
     np.random.seed(seed)
@@ -42,9 +41,6 @@ def generate_data(n=1000, seed=42):
 
     return df
 
-
-# ─── 2. Feature Engineering ───────────────────────────────────────────────────
-
 def engineer_features(df):
     df = df.copy()
     df['house_age']    = 2024 - df['year_built']
@@ -54,8 +50,6 @@ def engineer_features(df):
     df['qual_cond']    = df['quality'] * df['condition']
     return df
 
-
-# ─── 3. Compute Target Price (₹ in actual rupees) ────────────────────────────
 
 def compute_price(df):
     noise = np.random.normal(0, 80000, len(df))
@@ -73,9 +67,6 @@ def compute_price(df):
         + noise
     ).clip(lower=500_000)
     return price
-
-
-# ─── 4. Train Model ───────────────────────────────────────────────────────────
 
 def train(save=True):
     print("Generating data...")
@@ -129,9 +120,6 @@ def train(save=True):
 
     return model, scaler, feature_cols, metrics
 
-
-# ─── 5. Predict Single House ──────────────────────────────────────────────────
-
 def predict_price(inputs: dict, model=None, scaler=None, feature_cols=None):
     """
     inputs: dict with keys matching raw feature names
@@ -150,8 +138,6 @@ def predict_price(inputs: dict, model=None, scaler=None, feature_cols=None):
     return max(500_000, price)
 
 
-# ─── 6. Feature Importance ────────────────────────────────────────────────────
-
 def get_feature_importance(model=None, feature_cols=None):
     if model is None:
         model        = joblib.load('house_price_model.pkl')
@@ -159,8 +145,6 @@ def get_feature_importance(model=None, feature_cols=None):
     importance = model.feature_importances_
     return dict(zip(feature_cols, importance))
 
-
-# ─── Run standalone ───────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
     train(save=True)
